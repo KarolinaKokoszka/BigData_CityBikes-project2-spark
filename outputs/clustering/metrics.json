@@ -1,0 +1,40 @@
+{
+  "problem": "grupowanie stacji startowych według profilu ruchu",
+  "stations": 2097,
+  "min_station_rides": 500,
+  "features": [
+    "log_rides",
+    "casual_share",
+    "electric_share",
+    "avg_duration_min",
+    "avg_distance_km",
+    "weekend_share",
+    "morning_peak_share",
+    "evening_peak_share",
+    "round_trip_share"
+  ],
+  "selection": "dla każdego algorytmu k z najwyższym silhouette; model końcowy = wyższy silhouette",
+  "best": {
+    "kmeans": {
+      "k": 4,
+      "silhouette": 0.35296898760305423,
+      "cluster_sizes": [
+        1024,
+        527,
+        529,
+        17
+      ]
+    },
+    "bisecting_kmeans": {
+      "k": 4,
+      "silhouette": 0.2796065026748473,
+      "cluster_sizes": [
+        906,
+        285,
+        696,
+        210
+      ]
+    }
+  },
+  "final_model": "kmeans"
+}

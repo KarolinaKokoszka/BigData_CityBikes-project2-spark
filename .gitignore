@@ -1,0 +1,15 @@
+# dane (pobiera skrypt 01)
+data/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+*.zip
+spark-warehouse/
+metastore_db/
+derby.log
+.idea/
+.vscode/

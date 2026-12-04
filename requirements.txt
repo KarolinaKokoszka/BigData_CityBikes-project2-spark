@@ -1,0 +1,4 @@
+pyspark==3.5.5
+setuptools
+pandas>=2.0
+matplotlib>=3.7

@@ -1,0 +1,25 @@
+{
+  "rides": 19022584,
+  "by_member_type": [
+    {
+      "member_casual": "casual",
+      "rides": 4267045,
+      "avg_duration_min": 18.81,
+      "median_duration_min": 13.61,
+      "avg_distance_km": 2.28,
+      "electric_share": 0.708,
+      "weekend_share": 0.364,
+      "round_trip_share": 0.049
+    },
+    {
+      "member_casual": "member",
+      "rides": 14755539,
+      "avg_duration_min": 11.76,
+      "median_duration_min": 8.79,
+      "avg_distance_km": 2.06,
+      "electric_share": 0.644,
+      "weekend_share": 0.249,
+      "round_trip_share": 0.018
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+algorithm,k,silhouette,wssse,min_cluster,max_cluster
+kmeans,3,0.3298,13070.12,468,1083
+kmeans,4,0.353,11950.57,17,1024
+kmeans,5,0.3304,10712.59,17,880
+kmeans,6,0.2843,9951.32,14,689
+kmeans,7,0.2579,9334.98,17,478
+kmeans,8,0.2366,8932.78,7,484
+bisecting_kmeans,3,0.2378,13559.85,285,906
+bisecting_kmeans,4,0.2796,12003.33,210,906
+bisecting_kmeans,5,0.1838,11369.04,210,696
+bisecting_kmeans,6,0.1912,10518.97,210,559
+bisecting_kmeans,7,0.1971,10200.32,48,559
+bisecting_kmeans,8,0.2149,9344.06,16,559

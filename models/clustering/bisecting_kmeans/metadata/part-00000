@@ -1,0 +1,1 @@
+{"class":"org.apache.spark.ml.PipelineModel","timestamp":1796331469768,"sparkVersion":"3.5.5","uid":"PipelineModel_6bfa62729b3d","paramMap":{"stageUids":["VectorAssembler_e9196db3b6cd","StandardScaler_e61a6cedb20f","BisectingKMeans_47574e03559d"]},"defaultParamMap":{}}

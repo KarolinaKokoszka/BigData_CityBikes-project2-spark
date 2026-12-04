@@ -1,0 +1,50 @@
+{
+  "seed": 42,
+  "data": {
+    "source_page": "https://citibikenyc.com/system-data",
+    "download_base_url": "https://s3.amazonaws.com/tripdata/",
+    "months": ["202406", "202407", "202408", "202409"]
+  },
+  "cleaning": {
+    "min_duration_min": 1.0,
+    "max_duration_min": 180.0,
+    "lat_min": 40.4,
+    "lat_max": 41.0,
+    "lng_min": -74.3,
+    "lng_max": -73.6,
+    "valid_member_types": ["member", "casual"],
+    "valid_bike_types": ["classic_bike", "electric_bike"]
+  },
+  "spark": {
+    "master": "local[*]",
+    "conf": {
+      "spark.driver.memory": "8g",
+      "spark.sql.shuffle.partitions": "32",
+      "spark.sql.session.timeZone": "UTC",
+      "spark.sql.ansi.enabled": "false",
+      "spark.ui.showConsoleProgress": "false"
+    }
+  },
+  "statistics": {
+    "spearman_sample_fraction": 0.02
+  },
+  "classification": {
+    "sample_fraction": 0.03,
+    "test_fraction": 0.2,
+    "cv_folds": 3,
+    "selection_metric": "areaUnderROC",
+    "logistic_regression_grid": {
+      "regParam": [0.0, 0.01, 0.1],
+      "elasticNetParam": [0.0, 0.5]
+    },
+    "random_forest_grid": {
+      "numTrees": [50, 100],
+      "maxDepth": [6, 10, 14]
+    }
+  },
+  "clustering": {
+    "min_station_rides": 500,
+    "k_values": [3, 4, 5, 6, 7, 8],
+    "max_iter": 50
+  }
+}

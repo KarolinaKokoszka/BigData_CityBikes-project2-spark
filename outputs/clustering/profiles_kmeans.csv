@@ -1,0 +1,5 @@
+cluster,stations,avg_rides,casual_share,electric_share,avg_duration_min,avg_distance_km,weekend_share,morning_peak_share,evening_peak_share,round_trip_share
+0,1024,14463.0,0.201,0.651,12.501,2.047,0.267,0.129,0.243,0.021
+1,527,5787.0,0.31,0.723,16.099,2.637,0.31,0.103,0.216,0.039
+2,529,1869.0,0.28,0.851,13.265,1.988,0.261,0.113,0.207,0.064
+3,17,8927.0,0.5,0.51,27.079,1.964,0.433,0.044,0.212,0.242

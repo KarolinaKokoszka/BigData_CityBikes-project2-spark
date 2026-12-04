@@ -1,0 +1,53 @@
+{
+  "wiersze_wejsciowe": 19107945,
+  "braki_w_kolumnach": {
+    "ride_id": 0,
+    "rideable_type": 0,
+    "started_at": 0,
+    "ended_at": 0,
+    "start_station_name": 11817,
+    "start_station_id": 11817,
+    "end_station_name": 51416,
+    "end_station_id": 55058,
+    "start_lat": 11817,
+    "start_lng": 11817,
+    "end_lat": 54971,
+    "end_lng": 54971,
+    "member_casual": 0
+  },
+  "kroki_czyszczenia": [
+    {
+      "krok": "usunięcie wierszy z brakami w kluczowych polach",
+      "wiersze_po": 19045733,
+      "usunieto": 62212
+    },
+    {
+      "krok": "usunięcie duplikatów ride_id",
+      "wiersze_po": 19045733,
+      "usunieto": 0
+    },
+    {
+      "krok": "start przejazdu poza wybranymi miesiącami",
+      "wiersze_po": 19044531,
+      "usunieto": 1202
+    },
+    {
+      "krok": "niepoprawne kategorie member_casual / rideable_type",
+      "wiersze_po": 19044531,
+      "usunieto": 0
+    },
+    {
+      "krok": "czas przejazdu poza zakresem 1.0-180.0 min",
+      "wiersze_po": 19022699,
+      "usunieto": 21832
+    },
+    {
+      "krok": "współrzędne poza obszarem Nowego Jorku",
+      "wiersze_po": 19022584,
+      "usunieto": 115
+    }
+  ],
+  "wiersze_po_czyszczeniu": 19022584,
+  "procent_usunietych": 0.447,
+  "braki_nazw_stacji_uzupelnione_jako_unknown": true
+}
