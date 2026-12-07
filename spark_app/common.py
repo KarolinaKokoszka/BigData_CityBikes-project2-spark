@@ -10,7 +10,6 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((PROJECT_ROOT / "config.json").read_text(encoding="utf-8"))
 SEED = CONFIG["seed"]
 
-# ciężkie dane można trzymać poza Google Drive (np. DATA_DIR=/content/data w Colab)
 DATA_DIR = Path(os.getenv("DATA_DIR", PROJECT_ROOT / "data"))
 RAW_DIR = DATA_DIR / "raw"
 CLEAN_PATH = DATA_DIR / "clean" / "trips.parquet"

@@ -58,7 +58,7 @@ def build_models(cfg):
                .addGrid(lr.elasticNetParam, cfg["logistic_regression_grid"]["elasticNetParam"])
                .build())
 
-    # drzewa nie wymagają one-hot ani skalowania; indeksy kategorii mają metadane nominalne
+    # drzewa nie wymagają one-hot ani skalowania
     rf = RandomForestClassifier(featuresCol="features", labelCol="label", weightCol="weight", seed=SEED)
     rf_pipeline = Pipeline(stages=indexers + [
         VectorAssembler(inputCols=NUMERIC + indexed, outputCol="features"),
@@ -117,7 +117,7 @@ def main() -> None:
     data = prepare(spark.read.parquet(str(CLEAN_PATH)).sample(fraction=cfg["sample_fraction"], seed=SEED))
     train, test = data.randomSplit([1 - cfg["test_fraction"], cfg["test_fraction"]], seed=SEED)
 
-    # wagi klas wyznaczane wyłącznie na zbiorze treningowym (zbiór testowy nie bierze udziału w uczeniu)
+    # wagi klas wyznaczane wyłącznie na zbiorze treningowym 
     counts = {int(r["label"]): r["count"] for r in train.groupBy("label").count().collect()}
     n_train = sum(counts.values())
     weights = {label: n_train / (2 * count) for label, count in counts.items()}
@@ -164,7 +164,7 @@ def main() -> None:
         }
         print(f"  najlepsze parametry: {results[name]['best_params']}, AUC test: {metrics['auc_roc']:.4f}")
 
-    # model końcowy wybierany na podstawie walidacji krzyżowej, a nie wyniku na teście
+    # model końcowy wybierany na podstawie walidacji krzyżowej
     final = max(results, key=lambda n: results[n]["cv_best_auc_roc"])
     pd.DataFrame(cv_rows).to_csv(out / "cv_results.csv", index=False)
     save_json(out / "metrics.json", {

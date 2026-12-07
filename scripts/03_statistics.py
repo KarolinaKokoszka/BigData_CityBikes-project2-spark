@@ -43,7 +43,7 @@ def main() -> None:
     fig = out / "figures"
 
     df = spark.read.parquet(str(CLEAN_PATH))
-    # na tym samym zbiorze liczymy kilkanaście agregacji
+    # na tym samym zbiorze liczone kilkanaście agregacji
     df.persist(StorageLevel.MEMORY_AND_DISK)
     total = df.count()
 
@@ -93,7 +93,7 @@ def main() -> None:
     sample = df.sample(fraction=CONFIG["statistics"]["spearman_sample_fraction"], seed=SEED)
     correlation_matrix(sample, "spearman").to_csv(out / "correlation_spearman.csv")
 
-    # 4. zależność typu klienta od atrybutów kategorycznych (test chi-kwadrat + V Craméra)
+    # 4. zależność typu klienta od atrybutów kategorycznych (test chi-kwadrat + V Cramera)
     categorical = ["is_electric", "dow", "month", "hour", "is_weekend"]
     chi_input = VectorAssembler(inputCols=categorical, outputCol="features").transform(
         df.withColumn("dow", F.dayofweek("started_at")).withColumn("label", F.col("is_casual").cast("double"))

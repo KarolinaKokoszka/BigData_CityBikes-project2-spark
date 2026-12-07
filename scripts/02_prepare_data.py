@@ -50,7 +50,7 @@ def main() -> None:
         .withColumn("started_at", F.to_timestamp("started_at"))
         .withColumn("ended_at", F.to_timestamp("ended_at"))
     )
-    # surowe dane są czytane kilka razy (profil, braki, duplikaty), więc trzymamy je w pamięci/na dysku
+    # surowe dane są czytane kilka razy (profil, braki, duplikaty)
     raw.persist(StorageLevel.MEMORY_AND_DISK)
     total_rows = raw.count()
 

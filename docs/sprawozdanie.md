@@ -9,7 +9,7 @@
 
 ## 1. Problemy i cel
 
-System Citi Bike ma dwóch typów klientów: abonentów (`member`) i klientów okazjonalnych (`casual`). Operatorowi może być potrzebna widza dotycząca tego kto i gdzie jeździ, żeby planować rowery, ładowanie e-bike i kampanie abonamentowe.
+System Citi Bike ma dwóch typów klientów: abonentów (`member`) i klientów okazjonalnych (`casual`). Operatorowi może być potrzebna wiedza dotycząca tego kto i gdzie jeździ, żeby planować rowery, ładowanie e-bike i kampanie abonamentowe.
 
 | | Problem 1 | Problem 2 |
 |---|---|---|
@@ -27,7 +27,7 @@ To różne cele, różne dane wejściowe i osobna ocena.
 
 **Źródło:** [Citi Bike System Data](https://citibikenyc.com/system-data), archiwa:
 `https://s3.amazonaws.com/tripdata/2024MM-citibike-tripdata.zip`.
-**Zakres danych:** czerwiec-wrzesień 2024 (sezon letni / wczesna jesień). To te same dane publiczne Citi Bike co w projekcie 1. Wybrano **4 najbardziej aktywne miesiące** roku, żeby mieć dużo przejazdów i wyraźny udział klientów okazjonalnych, a jednocześnie zmieścić się w zasobach środowiska pracy.    
+**Zakres danych:** czerwiec-wrzesień 2024 (sezon letni / wczesna jesień). To te same dane publiczne Citi Bike co w projekcie 1. Wybrano **4 z 5 najbardziej aktywnych miesiący** roku (obejmujące pełny sezon letni), żeby mieć dużo przejazdów i wyraźny udział klientów okazjonalnych, a jednocześnie zmieścić się w zasobach środowiska pracy.    
 **Rozmiar: 19 107 945** wierszy wejściowych.
 
 | Pole | Opis |
@@ -120,7 +120,7 @@ Kwantyle (wszyscy): mediana czasu **9,7 min**, 99. percentyl ≈ 62 min; mediana
 Poniższe wykresy pokazują, czym różnią się obie grupy:
 - **miesiące** - w VI-IX ruch jest duży, udział `casual` jest wysoki i dość stabilny, we wrześniu rośnie udział abonentów,
 - **godziny** - `member` ma dwa szczyty (rano i po południu/wieczorem), `casual` jeden, rozciągnięty na popołudnie,
-- **dni tygodnia** - trochę większy udział abonametów jest w tygodniu, natomiast użytkownicy casual jeżdżą częściej w weekend,
+- **dni tygodnia** - trochę większy udział abonamentów jest w tygodniu, natomiast użytkownicy casual jeżdżą częściej w weekend,
 - **czas przejazdu** - rozkład `casual` jest przesunięty w stronę dłuższych wyjazdów.
 
 <table>
@@ -187,7 +187,7 @@ Dla cech kategorycznych (np. dzień tygodnia, godzina, typ roweru) korelacja Pea
 | typ roweru | 0,056 |
 | miesiąc | 0,024 |
 
-Zależności są słabe, najmocniejsze dotyczą czasu. To uzasadnia te cechy w klasyfikacji.
+Zależności są słabe, najmocniejsze dotyczą cech kalendarzowych: dnia tygodnia, weekendu i godziny. To uzasadnia te cechy w klasyfikacji.
 
 
 
@@ -199,7 +199,7 @@ Celem jest rozpoznanie, czy dany przejazd wykonał klient okazjonalny (`casual`)
 
 Etykieta: `casual = 1`, `member = 0` (klasa pozytywna to mniejsza, ciekawsza biznesowo grupa).
 
-Na pełnym zbiorze (~19 mln) walidacja krzyżowa lasu losowego byłaby bardzo kosztowna czasowo (obliczenia uruchamiano w Colab), a zysk jakościowy niewielki. Dlatego użyto **3% próby** ze ziarnem 42 (ok. 570 tys. przejazdów) i podzielono ją 80/20 na zbiór treningowy (456 475) oraz testowy (113 642). Podział następuje **przed** jakimkolwiek dopasowaniem modelu.
+Na pełnym zbiorze (~19 mln) walidacja krzyżowa lasu losowego byłaby bardzo kosztowna czasowo (obliczenia uruchamiano w Colab), a zysk jakościowy niewielki. Dlatego użyto **3% próby** z ziarnem 42 (ok. 570 tys. przejazdów) i podzielono ją 80/20 na zbiór treningowy (456 475) oraz testowy (113 642). Podział następuje **przed** jakimkolwiek dopasowaniem modelu.
 
 Indexer, scaler i wagi klas są liczone wyłącznie na treningu, żeby informacja z testu nie przeciekała do uczenia. Ponieważ `casual` to ok. 22% danych, stosowane są wagi klas (casual ≈ 2,23, member ≈ 0,64), bez tego model mógłby prawie zawsze typować `member` i mieć wysoką trafność przy zerowym wykrywaniu klientów okazjonalnych.
 
@@ -215,7 +215,7 @@ Indexer, scaler i wagi klas są liczone wyłącznie na treningu, żeby informacj
 
 Odrzucamy `ride_id` (bez treści), surowe daty (zastąpione godziną, dniem i miesiącem) oraz nazwy stacji (tysiące kategorii - ryzyko przeuczenia, miejsce niosą współrzędne).
 
-Pipeline różni się w zalezności od algorytmu:
+Pipeline różni się w zależności od algorytmu:
 - **regresja logistyczna** - One-Hot Encoding kategorii i `StandardScaler` (model liniowy wymaga porównywalnych skal),
 - **las losowy** - same indeksy, bez One-Hot Encoding i skalowania (drzewa dzielą dane progami).
 
@@ -232,11 +232,13 @@ Parametry dobieramy przez `CrossValidator` (3 foldy) na zbiorze treningowym. Kry
 | RF | 100 drzew, głęb. 10 | 0,7254 |
 | RF | **100 drzew, głęb. 14** | **0,7274** |
 
+Tabela pokazuje wybrane konfiguracje, pełne wyniki wszystkich 12 kombinacji są w outputs/classification/cv_results.csv. Liczba drzew ma niewielki wpływ (głębokość 14: 0,7262 dla 50 drzew vs 0,7274 dla 100), a decydująca jest głębokość. W LR przy `regParam=0` parametr elasticNetParam nie ma znaczenia (oba warianty 0,7031).
+
 Przy dużej próbie regresja logistyczna się nie przeucza, więc regularyzacja tylko pogarsza wynik. W lesie głębokość 6 jest za mała, a 100 drzew z głębokością 14 daje najlepszy wynik CV.
 
 ### Wyniki na zbiorze testowym
 
-Najlepsze konfiguracje z CV oceniane sa raz na wydzielonym teście.
+Najlepsze konfiguracje z CV oceniane są raz na wydzielonym teście.
 
 | Miara | LR | RF |
 |---|---:|---:|
@@ -303,11 +305,11 @@ Celem jest podział **stacji** na typy według charakteru ruchu (uczenie nienadz
 
 ### Przygotowanie danych
 
-Z przejazdów bududowany jest w Sparku jeden wiersz na stację startową. Pomijane są stacje `unknown` oraz stacje z mniej niż 500 przejazdami (udziały z małej liczby są niestabilne). Zostaje **2097 stacji**.
+Z przejazdów budowany jest w Sparku jeden wiersz na stację startową. Pomijane są stacje `unknown` oraz stacje z mniej niż 500 przejazdami (udziały z małej liczby są niestabilne). Zostaje **2097 stacji**.
 
 Każda stacja ma 9 cech: `log_rides`, udział `casual` i e-bike, średni czas i dystans, udział weekendu, szczyt poranny (7:00-9:00 w dni robocze), szczyt popołudniowy (16:00-19:00) oraz udział powrotów na tę samą stację. Cechy mają różne jednostki, a KMeans liczy odległości, więc stosowany jest `StandardScaler`.
 
-**Współrzędne geograficzne nie wchodzą do algorytmu** - grupupowanie jest po zachowaniu ruchu, a mapa rysowana jest dopiero po przypisaniu klastra.
+**Współrzędne geograficzne nie wchodzą do algorytmu** - grupowanie jest po zachowaniu ruchu, a mapa rysowana jest dopiero po przypisaniu klastra.
 
 ### Dobór liczby klastrów i porównanie algorytmów
 
@@ -323,6 +325,8 @@ Dla KMeans i BisectingKMeans sprawdzane jest k = 3,…,8. Główna miara to **si
 <img src="../outputs/clustering/figures/k_selection.png" alt="Wybór k" width="700" />
 
 <p><em>Silhouette i WSSSE w zależności od k</em></p>
+
+WSSSE maleje wraz z k dla obu metod. Dla KMeans krzywa spada równomiernie i nie ma wyraźnego łokcia. Dla BisectingKMeans największy spadek jest między k=3 a k=4, potem krzywa się wypłaszcza. WSSSE nie wskazuje więc jednoznacznie k, ale nie przeczy wyborowi k=4 z silhouette.
 
 Dla obu metod najlepsze jest k=4, ale KMeans ma wyższy silhouette (0,353 vs 0,280). BisectingKMeans dzieli hierarchicznie i nie poprawia wcześniejszych cięć, stąd słabsza zwartość.
 
@@ -350,12 +354,19 @@ Dla obu metod najlepsze jest k=4, ale KMeans ma wyższy silhouette (0,353 vs 0,2
 
 ### Wybór rozwiązania, ograniczenia i znaczenie
 
-Modelem końcowym jest **KMeans z k=4**: najwyższy silhouette i czytelne typy stacji. BisectingKMeans jest gorszy ilościowo, choć też wyłapuje podobne wzorce.
+Modelem końcowym jest **KMeans z k=4**: najwyższy silhouette i czytelne typy stacji. BisectingKMeans (k=4) daje podobny, ale mniej czytelny podział. Po najlepszym dopasowaniu klastrów 1:1 ok. 67% stacji (1409 z 2097) trafia do odpowiadających sobie grup obu algorytmów. Pełna tabela krzyżowa jest w `outputs/clustering/algorithm_crosstab.csv`.
+
+Główne różnice:
+- Stacje dojazdowe: z 1024 stacji 775 trafia do jednego klastra Bisecting, a 248 do drugiego. Te dwa klastry różnią się głównie udziałem szczytu popołudniowego (22% vs 31%).
+- Stacje peryferyjne: obie metody wydzielają je zgodnie (446 z 529 stacji).
+- Stacje rekreacyjne: wszystkie 17 trafia w Bisecting do jednego klastra, ale razem z 188 stacjami mieszanymi. Ten klaster ma 210 stacji i udział casual 35%, a nie 50%. Bisecting nie wydziela więc stacji rekreacyjnych osobno, a KMeans tak, co jest praktycznie bardziej użyteczne.
+
 
 Ograniczenia: 
 - silhouette ≈ 0,35 oznacza strukturę umiarkowaną (typy stacji przechodzą w siebie płynnie), 
 - cechy to średnie z 4 miesięcy, 
-- KMeans preferuje klastry podobnej kształtem wielkości, a grupa rekreacyjna (klaster 3)jest mała (17 stacji).
+- KMeans preferuje zwarte, kuliste klastry o zbliżonej wielkości, a grupa rekreacyjna (klaster 3) jest mała (17 stacji), więc może być wrażliwa na losową inicjalizację (stabilności dla innych ziaren nie sprawdzano).
+- cechy stacji liczone są tylko z przejazdów, które się na niej zaczynają. Przyjazdy, a więc np. nierównowaga rowerów (stacje, które się opróżniają lub zapełniają), nie są uwzględnione.
 
 W praktyce wyniki pomagają planować obsługę sieci: na stacjach dojazdowych (klaster 0) w godzinach szczytu trzeba częściej przewozić rowery między stacjami; na stacjach rekreacyjnych (klaster 3) przyda się większa pojemność w weekendy i informacja dla turystów; na stacjach peryferyjnych (klaster 2), gdzie dominują e-bike, ważniejsze jest regularne ładowanie i wymiana baterii.
 
@@ -365,15 +376,11 @@ W praktyce wyniki pomagają planować obsługę sieci: na stacjach dojazdowych (
 
 W Sparku ten sam DataFrame bywa używany wielokrotnie (np. kolejne filtry przy czyszczeniu, wiele agregacji w statystykach, foldy walidacji krzyżowej, kilka wartości `k` w grupowaniu). Żeby nie czytać danych od zera za każdym razem, wywoływane jest `persist(MEMORY_AND_DISK)` - wynik jest trzymany w pamięci, a gdy zabraknie miejsca to na dysku. Po zakończeniu pracy na danym zbiorze wywoływane jest `unpersist()`, żeby zwolnić zasoby.
 
-
+Wybrano MEMORY_AND_DISK zamiast MEMORY_ONLY, bo ~19 mln wierszy nie mieści się pewnie w pamięci drivera (8 GB, spark.driver.memory w config.json). Przy braku miejsca Spark zrzuca część partycji na dysk zamiast liczyć je od nowa.
 
 ## 9. Powtarzalność
 
 Eksperyment jest powtarzalny tzn. wszystkie ustawienia (miesiące, reguły czyszczenia, frakcja próby, podział train/test, siatki parametrów) są w `config.json`, a ziarno losowości ustawione na **42** (próbkowanie, split, CV, las losowy, KMeans). Wytrenowane modele zapisywane są w `models/`, a metryki i tabele w `outputs/`. Skrypt `06_load_models.py` wczytuje modele z dysku i ponownie liczy ocenę - wyniki są takie same jak przy treningu.
-
-Wynik `06_load_models.py`:
-
-![alt text](image-1.png)
 
 
 
@@ -390,7 +397,7 @@ Wynik `06_load_models.py`:
 
 **Środowisko:** Python 3.11/3.12, Java 17, biblioteki z `requirements.txt` (`pyspark==3.5.5`, pandas, matplotlib). Zalecane: Google Colab.
 
-Należy umiescić katalog projektu w środowisku uruchomieniowym (upload, archiwum, dysk - dowolnie), tak aby zawierał `scripts/`, `config.json` i `requirements.txt`. Folderu `data/` nie trzeba wgrywać.
+Należy umieścić katalog projektu w środowisku uruchomieniowym (upload, archiwum, dysk - dowolnie), tak aby zawierał `scripts/`, `config.json` i `requirements.txt`. Folderu `data/` nie trzeba wgrywać.
 
 ```python
 %cd /sciezka/do/katalogu/projektu
@@ -403,13 +410,13 @@ os.environ["JAVA_HOME"] = "/usr/lib/jvm/java-17-openjdk-amd64"
 os.environ["DATA_DIR"] = "/content/data"
 ```
 
-```text
-python scripts/01_download_data.py
-python scripts/02_prepare_data.py
-python scripts/03_statistics.py
-python scripts/04_classification.py
-python scripts/05_clustering.py
-python scripts/06_load_models.py
+```python
+!python scripts/01_download_data.py
+!python scripts/02_prepare_data.py
+!python scripts/03_statistics.py
+!python scripts/04_classification.py
+!python scripts/05_clustering.py
+!python scripts/06_load_models.py
 ```
 
 Surowe i czyste dane trafiają do `DATA_DIR`. Wyniki i modele - do `outputs/` oraz `models/` w katalogu projektu. Szczegóły także w `README.md`.
